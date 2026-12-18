@@ -1,3 +1,7 @@
+# GitHub Trending architecture
+
+The [repository ETL walkthrough](repository-etl.md) describes the Go API, repository worker, warehouse, and LangGraph services.
+
 PipelineForge/
 ├── cmd/
 │   ├── scraper/

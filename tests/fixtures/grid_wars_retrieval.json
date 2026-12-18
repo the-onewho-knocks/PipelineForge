@@ -1,0 +1,22 @@
+{
+  "repository": "the-onewho-knocks/grid-wars",
+  "commit": "cf1e224e8abf8ad67e683421288e5bffd2ebaa6f",
+  "questions": [
+    {
+      "question": "Where does GridWars.jsx call handleRegister when Enter is pressed?",
+      "expected": [{"path": "grid-wars-frontend/src/GridWars.jsx", "line": 1114}]
+    },
+    {
+      "question": "Where does GridWars.jsx open the WebSocket connection to /ws?",
+      "expected": [{"path": "grid-wars-frontend/src/GridWars.jsx", "line": 795}]
+    },
+    {
+      "question": "Which backend function handles the health check?",
+      "expected": [{"path": "backend/internal/handlers/health_handler.go", "line": 5}]
+    },
+    {
+      "question": "Where does game_service.go implement CaptureTile?",
+      "expected": [{"path": "backend/internal/service/game_service.go", "line": 108}]
+    }
+  ]
+}

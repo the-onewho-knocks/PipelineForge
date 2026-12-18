@@ -1,4 +1,57 @@
-# PipeLineForge – GitHub Trending Observability Pipeline
+# PipelineForge – GitHub Repository Intelligence ETL
+
+PipelineForge turns a public GitHub repository URL into a versioned analytics snapshot, a contribution report, and a searchable knowledge index. The original GitHub Trending pipeline is also available below.
+
+| Stage | Implementation |
+| --- | --- |
+| Extract | Go collects GitHub metadata, README, issues, PRs, comments, reviews, default-branch commits, releases, and labels. Every successful API page is recorded in PostgreSQL. |
+| Transform and load | A RabbitMQ worker normalizes GitHub records into PostgreSQL tables for artifacts and changed files. SQL views expose daily activity and file hotspots. |
+| Analyze and index | LangGraph coordinates issue, PR, health, change-pattern, knowledge, and contribution workflows. Local BGE embeddings are loaded into Qdrant. |
+| Serve | The Go API returns status, coverage, the insight report, and relevant GitHub sources for natural-language questions. An optional OpenAI model writes cited answers from those sources. |
+
+## Run the repository ETL
+
+Use Docker with Compose v2. Set `GITHUB_TOKEN` in your shell or `.env` to increase your GitHub API allowance. Set `OPENAI_API_KEY` for generated answers. The first analysis downloads the local embedding model and caches it in a Compose volume.
+
+```sh
+docker compose up --build -d
+```
+
+Open the [PipelineForge workspace](http://127.0.0.1:8080/), enter a public GitHub repository URL, and select **Start analysis**. **Code search** clones the default branch with Git and indexes text files in Redis. Its search results cite a file and line range at the indexed commit. **GitHub activity** collects the issue and pull request data behind the contribution reports.
+
+### Code search without GitHub API requests
+
+Keep **Code search** selected, submit a URL such as `https://github.com/the-onewho-knocks/grid-wars`, and use **Ask repository** once the run completes. The first run creates a shallow local clone. Later runs fetch the latest commit and reuse the existing snapshot or unchanged chunk embeddings. **Remove repo** removes the local clone, Redis data, and code analysis history for that repository. The activity ETL has its own runs and storage.
+
+For API callers, use `"mode": "code"` in the run request. The API defaults to activity mode for existing clients.
+
+### Portfolio demo
+
+Use **Compare commits or tags** to index two Git revisions and open **Changes & release**. The report shows file and line changes, detected declarations, related tests, review flags, and how many embeddings were reused. **Ask repository** stays scoped to the target commit.
+
+The [portfolio walkthrough](documents/repository-etl.md#portfolio-walkthrough) includes a reproducible Grid Wars comparison, a citation-quality check, and the Grafana panels to show alongside it.
+
+In PowerShell, submit a repository and check the returned run ID.
+
+```powershell
+$api = 'http://127.0.0.1:8080'
+$run = Invoke-RestMethod -Method Post -Uri "$api/v1/runs" -ContentType 'application/json' `
+  -Body (@{ repository_url = 'https://github.com/pallets/click'; max_pages = 1 } | ConvertTo-Json)
+$run.id
+Invoke-RestMethod "$api/v1/runs/$($run.id)" | ConvertTo-Json -Depth 12
+```
+
+Once the status is `completed`, ask a question about that snapshot.
+
+```powershell
+Invoke-RestMethod -Method Post -Uri "$api/v1/runs/$($run.id)/query" -ContentType 'application/json' `
+  -Body (@{ question = 'What discussions mention shell completion and how does it work?' } | ConvertTo-Json) |
+  ConvertTo-Json -Depth 8
+```
+
+Open the [Grafana ETL dashboard](http://127.0.0.1:3000/d/pipelineforge-repository) with Grafana’s initial `admin` / `admin` login. The [ETL walkthrough](documents/repository-etl.md) covers the API contract, SQL examples, retries, sampling, metrics, and a reproducible smoke test.
+
+## Original GitHub Trending pipeline
 
 This repository hosts PipelineForge, a production-grade data ingestion and observability backend built using Go.
 The system continuously scrapes GitHub Trending repositories, processes them asynchronously using RabbitMQ, persists structured data into PostgreSQL, and exposes real-time metrics, logs, and alerts via Prometheus and Grafana.
@@ -105,7 +158,7 @@ Below is a high-level overview of the system architecture:
 
 ## Getting Started
 ### Prerequisites
-1) Go 1.21+
+1) Go 1.25.1+
 2) RabbitMQ
 3) PostgreSQL
 4) Prometheus

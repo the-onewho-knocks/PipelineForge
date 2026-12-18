@@ -21,6 +21,7 @@ func NewRabbitMQ(url, queueName string) (*RabbitMQ, error) {
 
 	ch, err := conn.Channel()
 	if err != nil {
+		_ = conn.Close()
 		return nil, fmt.Errorf("channel open: %w", err)
 	}
 
@@ -33,6 +34,7 @@ func NewRabbitMQ(url, queueName string) (*RabbitMQ, error) {
 		nil,
 	)
 	if err != nil {
+		_ = conn.Close()
 		return nil, fmt.Errorf("queue declare: %w", err)
 	}
 

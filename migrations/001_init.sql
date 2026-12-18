@@ -17,8 +17,8 @@ CREATE TABLE IF NOT EXISTS trending_repositories (
     CONSTRAINT unique_repo_day UNIQUE (author, name, scraped_at)
 );
 
-CREATE INDEX idx_trending_scraped_at
+CREATE INDEX IF NOT EXISTS idx_trending_scraped_at
 ON trending_repositories (scraped_at);
 
-CREATE INDEX idx_trending_language
+CREATE INDEX IF NOT EXISTS idx_trending_language
 ON trending_repositories (language);

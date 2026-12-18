@@ -1,0 +1,81 @@
+{
+  "uid": "pipelineforge-repository",
+  "title": "PipelineForge Repository ETL",
+  "schemaVersion": 41,
+  "tags": ["pipelineforge", "etl"],
+  "time": {"from": "now-1h", "to": "now"},
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1, "title": "Repository runs", "type": "timeseries",
+      "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "pipelineforge-prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (status) (pipelineforge_repository_runs_total)", "legendFormat": "{{status}}"}]
+    },
+    {
+      "id": 2, "title": "Artifacts indexed and embeddings generated", "type": "timeseries",
+      "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "pipelineforge-prometheus"},
+      "targets": [
+        {"refId": "A", "expr": "sum by (kind) (pipelineforge_repository_artifacts_indexed_total)", "legendFormat": "{{kind}}"},
+        {"refId": "B", "expr": "sum(pipelineforge_repository_embeddings_generated_total)", "legendFormat": "embeddings"}
+      ]
+    },
+    {
+      "id": 3, "title": "ETL and agent latency (p95)", "type": "timeseries",
+      "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "pipelineforge-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [
+        {"refId": "A", "expr": "histogram_quantile(0.95, sum by (le, stage) (rate(pipelineforge_repository_stage_seconds_bucket[15m])))", "legendFormat": "{{stage}}"},
+        {"refId": "B", "expr": "histogram_quantile(0.95, sum by (le, agent) (rate(pipelineforge_repository_agent_seconds_bucket[15m])))", "legendFormat": "{{agent}}"}
+      ]
+    },
+    {
+      "id": 4, "title": "Agent success rate", "type": "timeseries",
+      "gridPos": {"x": 12, "y": 8, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "pipelineforge-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}},
+      "targets": [{"refId": "A", "expr": "(sum by (agent) (rate(pipelineforge_repository_agent_executions_total{status=\"ok\"}[15m])) or 0 * sum by (agent) (rate(pipelineforge_repository_agent_executions_total[15m]))) / sum by (agent) (rate(pipelineforge_repository_agent_executions_total[15m]))", "legendFormat": "{{agent}}"}]
+    },
+    {
+      "id": 5, "title": "Retrieval latency (p95)", "type": "timeseries",
+      "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "pipelineforge-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(pipelineforge_repository_retrieval_seconds_bucket[15m])))", "legendFormat": "retrieval"}]
+    },
+    {
+      "id": 6, "title": "Active jobs in the run ledger", "type": "timeseries",
+      "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "pipelineforge-prometheus"},
+      "targets": [{"refId": "A", "expr": "max by (mode, status) (pipelineforge_repository_active_runs)", "legendFormat": "{{mode}} · {{status}}"}]
+    },
+    {
+      "id": 7, "title": "Code embeddings generated and reused", "type": "timeseries",
+      "gridPos": {"x": 0, "y": 24, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "pipelineforge-prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (outcome) (pipelineforge_code_embeddings_total)", "legendFormat": "{{outcome}}"}]
+    },
+    {
+      "id": 8, "title": "Submission to searchable (p95)", "type": "timeseries",
+      "gridPos": {"x": 12, "y": 24, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "pipelineforge-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "s"}},
+      "targets": [{"refId": "A", "expr": "histogram_quantile(0.95, sum by (le, mode) (rate(pipelineforge_repository_time_to_ready_seconds_bucket[15m])))", "legendFormat": "{{mode}}"}]
+    },
+    {
+      "id": 9, "title": "Scheduled retries", "type": "timeseries",
+      "gridPos": {"x": 0, "y": 32, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "pipelineforge-prometheus"},
+      "targets": [{"refId": "A", "expr": "sum by (mode, stage) (pipelineforge_repository_retries_total) or vector(0)", "legendFormat": "{{mode}} {{stage}}"}]
+    },
+    {
+      "id": 10, "title": "Redis memory usage", "type": "timeseries",
+      "gridPos": {"x": 12, "y": 32, "w": 12, "h": 8},
+      "datasource": {"type": "prometheus", "uid": "pipelineforge-prometheus"},
+      "fieldConfig": {"defaults": {"unit": "bytes"}},
+      "targets": [{"refId": "A", "expr": "max(pipelineforge_redis_used_memory_bytes)", "legendFormat": "used memory"}]
+    }
+  ]
+}

@@ -24,8 +24,6 @@ func Load() *Config {
 		),
 	}
 
-	log.Println("Loaded POSTGRES_DSN:", cfg.PostgresDSN)
-
 	validate(cfg)
 	return cfg
 }

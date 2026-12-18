@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <meta name="description" content="Analyze public GitHub repositories, explore contribution opportunities, and ask questions about the source material.">
+  <title>Repository workspace · PipelineForge</title>
+  <link rel="stylesheet" href="/assets/workspace.css">
+  <script src="/assets/workspace.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="PipelineForge home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Pipeline<span class="brand-accent">Forge</span></span>
+      </a>
+      <nav class="nav" aria-label="Workspace">
+        <a class="nav-link current" href="#workspace"><span class="nav-icon" aria-hidden="true">◫</span> Workspace</a>
+        <a class="nav-link" href="#how"><span class="nav-icon" aria-hidden="true">↳</span> How it works</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <span id="connection" class="connection"><i></i><span>Checking API</span></span>
+      </div>
+    </aside>
+    <main class="main" id="workspace">
+      <header class="topbar">
+        <div><span class="topbar-muted">Workspace</span><span class="slash">/</span><strong>Repository intelligence</strong></div>
+        <a class="top-link" href="#how">Workflow <span aria-hidden="true">↗</span></a>
+      </header>
+      <div class="content">
+        <section class="hero" aria-labelledby="heading">
+          <div class="hero-copy">
+            <span class="hero-kicker"><i></i> GITHUB REPOSITORY INTELLIGENCE</span>
+            <h1 id="heading">Understand any<br>GitHub repository.</h1>
+            <p>Ask how the code works and follow answers to specific files and lines. Explore issues and pull requests in a separate activity report.</p>
+          </div>
+        </section>
+
+        <section class="panel intake" aria-labelledby="intake-title">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">⌁</span>
+            <div><h2 id="intake-title">Analyze a repository</h2><p>Enter the HTTPS URL of a public GitHub repository.</p></div>
+          </div>
+          <form id="analyze-form">
+            <div class="form-grid">
+              <label class="field">
+                <span>Repository URL</span>
+                <input id="repo-url" name="repository_url" placeholder="https://github.com/owner/repository" type="url" required autocomplete="url" spellcheck="false">
+              </label>
+              <label class="field">
+                <span>Analysis type</span>
+                <select id="analysis-mode" name="mode">
+                  <option value="code">Code search</option>
+                  <option value="activity">GitHub activity</option>
+                </select>
+              </label>
+              <label class="field depth" id="depth-field" hidden>
+                <span>Collection depth</span>
+                <select id="max-pages" name="max_pages">
+                  <option value="1">1 page</option>
+                  <option value="2">2 pages</option>
+                  <option value="3">3 pages</option>
+                  <option value="4">4 pages</option>
+                  <option value="5">5 pages</option>
+                </select>
+              </label>
+              <button class="primary" id="submit" type="submit">Start analysis <span aria-hidden="true">→</span></button>
+            </div>
+            <details class="revision-options" id="revision-options">
+              <summary>Compare commits or tags</summary>
+              <div class="revision-grid">
+                <label class="field">
+                  <span>Base commit or tag</span>
+                  <input id="base-revision" name="base_revision" placeholder="Previous indexed commit" maxlength="100" spellcheck="false">
+                </label>
+                <label class="field">
+                  <span>Target commit or tag</span>
+                  <input id="target-revision" name="revision" placeholder="Latest default branch" maxlength="100" spellcheck="false">
+                </label>
+              </div>
+              <p class="muted">Use full commit SHAs or Git tags. Search results will come from the target commit.</p>
+            </details>
+            <div class="samples"><span>Try a repo</span><button type="button" data-repo="the-onewho-knocks/grid-wars">grid-wars</button><button type="button" data-repo="pallets/click">pallets/click</button></div>
+            <p id="input-error" class="error" role="alert" hidden></p>
+          </form>
+        </section>
+
+        <section class="panel run" id="run" aria-labelledby="run-title" hidden>
+          <header class="run-header">
+            <div><p class="eyebrow">ANALYSIS RUN</p><h2 id="run-title">Repository report</h2><p class="muted" id="run-caption"></p></div>
+            <div class="run-actions"><span class="status" id="run-badge"></span><a class="secondary" id="raw-report" target="_blank" rel="noopener" hidden>View JSON ↗</a><button class="secondary danger" id="remove-repo" type="button" hidden>Remove repo</button></div>
+          </header>
+          <p id="run-notice" class="notice" role="status" hidden></p>
+          <div id="run-progress" class="progress-box" role="status" aria-live="polite"></div>
+          <div id="report" hidden>
+            <div class="tabs" aria-label="Report views">
+              <button type="button" data-view="overview" aria-pressed="true">Overview</button>
+              <button type="button" class="code-view" data-view="changes" aria-pressed="false" hidden>Changes &amp; release</button>
+              <button type="button" class="activity-view" data-view="contribute" aria-pressed="false">Contributions</button>
+              <button type="button" class="activity-view" data-view="coverage" aria-pressed="false">ETL coverage</button>
+              <button type="button" data-view="ask" aria-pressed="false">Ask repository</button>
+            </div>
+            <div class="tab-panel" id="report-content"></div>
+            <div class="tab-panel" id="ask" hidden>
+              <form id="ask-form">
+                <label for="question" class="question-label">Ask about this snapshot</label>
+                <div class="ask-grid"><input id="question" name="question" placeholder="Where does the game loop run?" required maxlength="2000"><button type="submit" class="primary" id="ask-button">Ask <span aria-hidden="true">→</span></button></div>
+                <div class="samples" id="onboarding-questions" hidden>
+                  <span>Onboarding questions</span>
+                  <button type="button" data-question="Where is the application entry point?">Find the entry point</button>
+                  <button type="button" data-question="How does the frontend connect to the backend?">Trace a request</button>
+                  <button type="button" data-question="Where are the main workflow tests?">Find the tests</button>
+                </div>
+              </form>
+              <div id="answer" class="answer" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="how" class="workflow" aria-labelledby="workflow-title">
+          <div class="workflow-title"><h2 id="workflow-title">How it works</h2><span>From GitHub URL to insight</span></div>
+          <div class="steps">
+            <article><span class="step-icon" aria-hidden="true">↘</span><h3>Clone</h3><p>Fetch the default branch with Git and record the exact commit for reproducible answers.</p></article>
+            <article><span class="step-icon" aria-hidden="true">≋</span><h3>Index</h3><p>Split text files into line ranges and store searchable text and embeddings in Redis.</p></article>
+            <article><span class="step-icon" aria-hidden="true">✦</span><h3>Ask</h3><p>Search this snapshot for relevant code and open citations directly at their source lines.</p></article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="remove-dialog" aria-labelledby="remove-title">
+    <form method="dialog">
+      <h2 id="remove-title">Remove repository data?</h2>
+      <p>This removes the local clone, Redis index, and code analysis history for <strong id="remove-name"></strong>.</p>
+      <div class="dialog-actions">
+        <button value="cancel" class="secondary" autofocus>Cancel</button>
+        <button value="remove" class="primary">Remove repo</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
